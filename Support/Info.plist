@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>DroidMirror</string>
+    <key>CFBundleDisplayName</key><string>DroidMirror</string>
+    <key>CFBundleIdentifier</key><string>app.droidmirror.DroidMirror</string>
+    <key>CFBundleExecutable</key><string>DroidMirror</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSLocalNetworkUsageDescription</key><string>DroidMirror connects to your Android phone over Wi-Fi for wireless mirroring.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_adb-tls-connect._tcp</string>
+        <string>_adb-tls-pairing._tcp</string>
+        <string>_adb._tcp</string>
+    </array>
+    <key>NSDesktopFolderUsageDescription</key><string>DroidMirror saves phone screenshots to your Desktop.</string>
+    <key>NSHumanReadableCopyright</key><string>DroidMirror — a GUI for scrcpy and adb.</string>
+</dict>
+</plist>
