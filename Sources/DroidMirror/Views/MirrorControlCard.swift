@@ -62,7 +62,7 @@ struct MirrorControlCard: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 5)
             }
-            .buttonStyle(.borderedProminent)
+            .primaryButtonStyle()
             .controlSize(.large)
             .tint(state.isMirroring ? .red : .accentColor)
             .disabled(state.isMirroring ? state.isTransitioning : !canStart)

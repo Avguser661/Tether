@@ -21,7 +21,11 @@ final class AppState: ObservableObject {
     // MARK: Binaries
     @Published private(set) var adbURL: URL?
     @Published private(set) var scrcpyURL: URL?
-    @Published private(set) var scrcpyMajorVersion: Int?
+    /// Installed scrcpy version, e.g. "5.0.1".
+    @Published private(set) var scrcpyVersion: String?
+    var scrcpyMajorVersion: Int? { scrcpyVersion?.split(separator: ".").first.flatMap { Int($0) } }
+    /// Shows the setup guide sheet.
+    @Published var showSetupTour = false
     @Published private(set) var isDetecting = false
     @Published private(set) var hasCheckedBinaries = false
     @Published var customADBPath: String {
@@ -172,7 +176,7 @@ final class AppState: ObservableObject {
         adbURL = BinaryLocator.locate("adb", customPath: customADBPath, in: dirs)
         scrcpyURL = BinaryLocator.locate("scrcpy", customPath: customScrcpyPath, in: dirs)
 
-        scrcpyMajorVersion = await Self.majorVersion(of: scrcpyURL)
+        scrcpyVersion = await Self.version(of: scrcpyURL)
 
         log(.app, "adb: \(adbURL?.path ?? "not found") · scrcpy: \(scrcpyURL?.path ?? "not found")",
             binariesReady ? .info : .warning)
@@ -185,13 +189,13 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// Parses "scrcpy 5.0.1 <url>" → 5.
-    private static func majorVersion(of scrcpy: URL?) async -> Int? {
+    /// Parses "scrcpy 5.0.1 <url>" → "5.0.1".
+    private static func version(of scrcpy: URL?) async -> String? {
         guard let scrcpy,
               let result = try? await ProcessRunner.run(scrcpy, ["--version"], timeout: 5) else { return nil }
         let tokens = result.combined.split(whereSeparator: { $0 == " " || $0.isNewline })
         guard let idx = tokens.firstIndex(of: "scrcpy"), idx + 1 < tokens.count else { return nil }
-        return tokens[idx + 1].split(separator: ".").first.flatMap { Int($0) }
+        return String(tokens[idx + 1])
     }
 
     // MARK: - Discovery & auto-reconnect

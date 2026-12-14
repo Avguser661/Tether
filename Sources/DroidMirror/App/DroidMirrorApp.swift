@@ -5,16 +5,19 @@ import SwiftUI
 struct DroidMirrorApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var state = AppState.shared
+    @StateObject private var updates = UpdateService.shared
     @AppStorage("showMenuBarExtra") private var showMenuBarExtra = true
 
     var body: some Scene {
         Window("DroidMirror", id: "main") {
             ContentView()
                 .environmentObject(state)
+                .environmentObject(updates)
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
         .commands {
+            AppCommands(state: state, updates: updates)
             CommandMenu("Mirror") {
                 Button(state.isMirroring ? "Stop Mirroring" : "Start Mirroring") { state.toggleMirroring() }
                     .keyboardShortcut(.return, modifiers: .command)
@@ -45,7 +48,13 @@ struct DroidMirrorApp: App {
         Settings {
             SettingsView()
                 .environmentObject(state)
+                .environmentObject(updates)
         }
+
+        Window("Mirror Window Shortcuts", id: "shortcuts") {
+            ShortcutsView()
+        }
+        .windowResizability(.contentMinSize)
 
         MenuBarExtra(isInserted: $showMenuBarExtra) {
             MenuBarView()
@@ -68,7 +77,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         NotificationService.configure()
         installSignalHandlers()
-        Task { await AppState.shared.detectBinaries() }
+        Task {
+            await AppState.shared.detectBinaries()
+            if !UserDefaults.standard.bool(forKey: "hasCompletedSetupTour") {
+                AppState.shared.showSetupTour = true
+            }
+            if UserDefaults.standard.object(forKey: "autoCheckUpdates") as? Bool ?? true {
+                await UpdateService.shared.checkIfDue()
+            }
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -89,6 +106,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             source.setEventHandler { NSApp.terminate(nil) }
             source.resume()
             signalSources.append(source)
+        }
+    }
+}
+
+/// App-menu and Help-menu items (they need `openWindow`, which lives in the environment).
+struct AppCommands: Commands {
+    @ObservedObject var state: AppState
+    @ObservedObject var updates: UpdateService
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") { Task { await updates.check(manual: true) } }
+                .disabled(updates.status == .checking || updates.status == .upgrading)
+        }
+        CommandGroup(replacing: .help) {
+            Button("Mirror Window Shortcuts") { openWindow(id: "shortcuts") }
+                .keyboardShortcut("/", modifiers: .command)
+            Button("Setup Guide…") {
+                openWindow(id: "main")
+                state.showSetupTour = true
+            }
+            Divider()
+            Link("scrcpy Documentation", destination: URL(string: "https://github.com/Genymobile/scrcpy#readme")!)
         }
     }
 }

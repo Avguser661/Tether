@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var state: AppState
+    @EnvironmentObject private var updates: UpdateService
 
     var body: some View {
         Group {
@@ -14,18 +15,26 @@ struct ContentView: View {
                 MainView()
             }
         }
-        .background(VisualEffectBackground().ignoresSafeArea())
+        .background(GlassBackdrop())
+        .sheet(isPresented: $state.showSetupTour) {
+            SetupTourView()
+        }
     }
 }
 
 struct MainView: View {
     @EnvironmentObject private var state: AppState
+    @EnvironmentObject private var updates: UpdateService
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 12) {
                     header
+                    if updates.showsBanner {
+                        UpdateBanner(updates: updates)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
                     DeviceListView()
                     MirrorControlCard()
                     if state.isMirroring {
@@ -36,6 +45,7 @@ struct MainView: View {
                 }
                 .padding(16)
                 .padding(.top, 14) // room for the hidden title bar's traffic lights
+                .glassGroup(spacing: 12)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: state.isMirroring)
             }
             Divider()

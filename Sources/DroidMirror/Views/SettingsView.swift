@@ -3,7 +3,9 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var state: AppState
+    @EnvironmentObject private var updates: UpdateService
     @AppStorage("showMenuBarExtra") private var showMenuBarExtra = true
+    @AppStorage("autoCheckUpdates") private var autoCheckUpdates = true
     @ViewState private var adbVersion: String?
     @ViewState private var scrcpyVersion: String?
 
@@ -33,14 +35,56 @@ struct SettingsView: View {
                 Text("When on, DroidMirror keeps running in the menu bar after its window closes.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Button("Show Setup Guide…") { state.showSetupTour = true }
             } header: {
                 Text("General")
+            }
+
+            Section {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(updateSummary)
+                        if let checked = updates.lastChecked {
+                            Text("Last checked \(checked.formatted(date: .abbreviated, time: .shortened))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                    if updates.status == .checking || updates.status == .upgrading {
+                        ProgressView().controlSize(.small)
+                    } else if updates.latestVersion != nil, updates.isBrewManaged {
+                        Button("Update Now") { Task { await updates.upgrade() } }
+                    } else {
+                        Button("Check Now") { Task { await updates.check(manual: true) } }
+                    }
+                }
+                Toggle("Check for scrcpy updates automatically (once a day)", isOn: $autoCheckUpdates)
+                if !updates.isBrewManaged {
+                    Text("scrcpy wasn't installed with Homebrew, so updates are downloaded from GitHub instead.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Updates")
             }
         }
         .formStyle(.grouped)
         .frame(width: 520)
         .fixedSize(horizontal: false, vertical: true)
         .task { await loadVersions() }
+    }
+
+    private var updateSummary: String {
+        let installed = state.scrcpyVersion.map { "scrcpy \($0)" } ?? "scrcpy"
+        switch updates.status {
+        case .idle: return installed
+        case .checking: return "Checking for updates…"
+        case .upToDate: return "\(installed) is up to date"
+        case .available(let latest): return "scrcpy \(latest) is available (you have \(state.scrcpyVersion ?? "?"))"
+        case .upgrading: return "Updating with Homebrew…"
+        case .failed(let message): return message
+        }
     }
 
     private func loadVersions() async {

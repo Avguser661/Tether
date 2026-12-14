@@ -41,6 +41,10 @@ struct MenuBarView: View {
         }
 
         Divider()
+        Button("Mirror Window Shortcuts") {
+            openWindow(id: "shortcuts")
+            NSApp.activate(ignoringOtherApps: true)
+        }
         Button("Open DroidMirror") {
             openWindow(id: "main")
             NSApp.activate(ignoringOtherApps: true)

@@ -10,14 +10,7 @@ struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: 10) { content }
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.primary.opacity(0.045))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
-            )
+            .glassPanel(cornerRadius: 20)
     }
 }
 
@@ -70,7 +63,7 @@ struct StatusPill: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(Capsule().fill((recording ? Color.red : color).opacity(0.14)))
+        .glassCapsule(tint: (recording ? Color.red : color).opacity(0.35))
         .onAppear { pulse = true }
     }
 }

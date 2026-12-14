@@ -54,6 +54,10 @@ scripts/     build_app.sh
 ```
 
 ## Notes
+- **Liquid Glass:** on macOS 26 and later, cards, buttons and status pills use the system glass material (`glassEffect`, `.glassProminent`). On macOS 13–15 they fall back to standard materials, set up in `Views/GlassStyle.swift`.
+- **Setup guide:** shown on first launch, and again from Help → Setup Guide… or Settings. It covers USB debugging, Wireless debugging, and the Local Network permission.
+- **Shortcut cheat sheet:** Help → Mirror Window Shortcuts (⌘/) lists scrcpy's mirror-window shortcuts. The modifier is left ⌘ or left ⌥.
+- **Updates:** checks for a newer scrcpy once a day (GitHub releases, or Homebrew as a fallback) and Android platform-tools (Homebrew). Shows a banner, and the **Update** button runs `brew upgrade`. Also in DroidMirror → Check for Updates… and in Settings.
 - **Binary detection** checks a custom path from Settings first. Then it looks in `/opt/homebrew/bin`, `/usr/local/bin`, `/opt/local/bin` and `~/Library/Android/sdk/platform-tools`, and finally in the app's `$PATH` and your login shell's `$PATH`. scrcpy is handed the `ADB` env var so it uses the same adb.
 - **Polling:** `adb devices -l` runs every 2 s while idle and every 5 s while mirroring.
 - **Recording:** scrcpy can't start or stop recording in the middle of a session. Toggling recording restarts the mirror with `--record ~/Movies/DroidMirror_<timestamp>.mp4`.

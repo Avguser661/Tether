@@ -64,7 +64,7 @@ struct OnboardingView: View {
                         Label("Re-check", systemImage: "arrow.clockwise")
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .primaryButtonStyle()
                 .keyboardShortcut(.defaultAction)
                 .disabled(state.isDetecting)
             }

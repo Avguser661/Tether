@@ -3,6 +3,7 @@ import SwiftUI
 /// Toolbar shown while mirroring: screenshot, recording, Android nav keys.
 struct QuickActionsBar: View {
     @EnvironmentObject private var state: AppState
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Card(padding: 12) {
@@ -16,6 +17,8 @@ struct QuickActionsBar: View {
                 ) { state.toggleRecording() }
                 .disabled(state.isTransitioning)
                 .help("Recording restarts the mirror session and saves to ~/Movies")
+                ActionButton(title: "Shortcuts", symbol: "keyboard") { openWindow(id: "shortcuts") }
+                    .help("Keyboard shortcuts for the mirror window (⌘/)")
             }
             HStack(spacing: 6) {
                 ForEach(AndroidKey.allCases) { key in
@@ -44,8 +47,8 @@ private struct ActionButton: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: compact ? 30 : 44)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.06)))
             .contentShape(Rectangle())
+            .glassTile(cornerRadius: 12, tint: tint?.opacity(0.3))
         }
         .buttonStyle(.plain)
         .help(title)
