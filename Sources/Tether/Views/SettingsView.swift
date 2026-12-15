@@ -32,7 +32,7 @@ struct SettingsView: View {
 
             Section {
                 Toggle("Show in menu bar", isOn: $showMenuBarExtra)
-                Text("When on, DroidMirror keeps running in the menu bar after its window closes.")
+                Text("When on, Tether keeps running in the menu bar after its window closes.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Button("Show Setup Guide…") { state.showSetupTour = true }

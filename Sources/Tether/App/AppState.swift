@@ -253,7 +253,7 @@ final class AppState: ObservableObject {
     /// `adb connect`, recovering from a stale adb server that macOS's Local Network
     /// privacy blocks (it fails with "No route to host" even though the phone answers).
     /// The server keeps the permission of whichever app build started it, so after
-    /// DroidMirror is rebuilt an old server can lose access.
+    /// Tether is rebuilt an old server can lose access.
     private func connectRecovering(_ adb: ADBClient, _ address: String) async throws -> ProcessResult {
         do {
             return try await adb.connect(address)
@@ -261,20 +261,20 @@ final class AppState: ObservableObject {
             guard error.localizedDescription.lowercased().contains("no route to host") else { throw error }
             let (host, port) = SavedEndpoint.split(address)
             guard await Self.canReach(host: host, port: port ?? 5555) else {
-                log(.app, "macOS is blocking DroidMirror from your local network. Turn DroidMirror on in System Settings → Privacy & Security → Local Network.", .hint)
+                log(.app, "macOS is blocking Tether from your local network. Turn Tether on in System Settings → Privacy & Security → Local Network.", .hint)
                 throw error
             }
             let recentlyRestarted = lastServerRestart.map { Date().timeIntervalSince($0) < 60 } ?? false
             guard !isMirroring, !recentlyRestarted else { throw error }
             lastServerRestart = Date()
-            log(.app, "The phone answers, but adb's background server is blocked by macOS. Restarting it from DroidMirror…", .warning)
+            log(.app, "The phone answers, but adb's background server is blocked by macOS. Restarting it from Tether…", .warning)
             _ = try? await adb.run(["kill-server"], timeout: 10)
             _ = try? await adb.run(["start-server"], timeout: 20)
             return try await adb.connect(address)
         }
     }
 
-    /// TCP reachability test from DroidMirror's own process (which has the Local Network permission).
+    /// TCP reachability test from Tether's own process (which has the Local Network permission).
     private static func canReach(host: String, port: Int) async -> Bool {
         guard let nwPort = NWEndpoint.Port(rawValue: UInt16(clamping: port)) else { return false }
         return await withCheckedContinuation { continuation in

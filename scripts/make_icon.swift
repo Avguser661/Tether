@@ -1,4 +1,4 @@
-// Draws DroidMirror's minimal app icon (one white glyph on a colour field)
+// Draws Tether's minimal app icon (one white glyph on a colour field)
 // and writes Support/AppIcon-1024.png + Support/AppIcon.icns.
 // Usage (from the project root):  swift scripts/make_icon.swift
 import AppKit

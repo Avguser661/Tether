@@ -65,13 +65,13 @@ enum OutputPaths {
     static func screenshotURL() -> URL {
         let desktop = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Desktop")
-        return desktop.appendingPathComponent("DroidMirror_\(timestamp).png")
+        return desktop.appendingPathComponent("Tether_\(timestamp).png")
     }
 
     static func recordingURL() -> URL {
         let movies = FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Movies")
         try? FileManager.default.createDirectory(at: movies, withIntermediateDirectories: true)
-        return movies.appendingPathComponent("DroidMirror_\(timestamp).mp4")
+        return movies.appendingPathComponent("Tether_\(timestamp).mp4")
     }
 }

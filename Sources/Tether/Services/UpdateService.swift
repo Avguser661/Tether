@@ -145,7 +145,7 @@ final class UpdateService: ObservableObject {
     private func latestFromGitHub() async -> String? {
         var request = URLRequest(url: URL(string: "https://api.github.com/repos/Genymobile/scrcpy/releases/latest")!)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("DroidMirror", forHTTPHeaderField: "User-Agent")
+        request.setValue("Tether", forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 10
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,

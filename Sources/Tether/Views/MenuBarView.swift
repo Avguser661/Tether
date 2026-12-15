@@ -7,7 +7,7 @@ struct MenuBarView: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Text("DroidMirror — \(state.isRecording ? "Recording" : state.status.label)")
+        Text("Tether — \(state.isRecording ? "Recording" : state.status.label)")
 
         if state.binariesReady {
             Divider()
@@ -45,13 +45,13 @@ struct MenuBarView: View {
             openWindow(id: "shortcuts")
             NSApp.activate(ignoringOtherApps: true)
         }
-        Button("Open DroidMirror") {
+        Button("Open Tether") {
             openWindow(id: "main")
             NSApp.activate(ignoringOtherApps: true)
         }
         OpenSettingsButton(title: "Settings…")
         Divider()
-        Button("Quit DroidMirror") { NSApp.terminate(nil) }
+        Button("Quit Tether") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
 }

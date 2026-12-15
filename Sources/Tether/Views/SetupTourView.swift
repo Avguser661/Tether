@@ -29,7 +29,7 @@ struct SetupTourView: View {
                 "Go back to Settings → Developer options and turn on USB debugging.",
                 "Plug the phone into your Mac and tap Allow on the “Allow USB debugging?” prompt. Tick “Always allow from this computer”.",
              ],
-             note: "Your phone appears in DroidMirror's device list as soon as you tap Allow."),
+             note: "Your phone appears in Tether's device list as soon as you tap Allow."),
         Page(symbol: "wifi",
              tint: .teal,
              title: "Go wireless",
@@ -37,8 +37,8 @@ struct SetupTourView: View {
              steps: [
                 "Make sure the phone and the Mac are on the same Wi-Fi network.",
                 "On the phone, open Developer options → Wireless debugging and switch it on.",
-                "First time only: tap “Pair device with pairing code”. DroidMirror shows the phone under On This Network → click Pair… and type the 6-digit code.",
-                "After that, DroidMirror finds the phone and reconnects by itself whenever Wireless debugging is on.",
+                "First time only: tap “Pair device with pairing code”. Tether shows the phone under On This Network → click Pair… and type the 6-digit code.",
+                "After that, Tether finds the phone and reconnects by itself whenever Wireless debugging is on.",
              ],
              note: "Keep the phone unlocked while connecting; many phones turn Wi-Fi down when the screen is off. On Android 10 or older, plug in once and use “Switch USB Device to Wi-Fi”."),
         Page(symbol: "network",
@@ -47,10 +47,10 @@ struct SetupTourView: View {
              intro: "macOS blocks apps from reaching devices on your Wi-Fi until you allow it. Without this, connecting fails with “No route to host”.",
              steps: [
                 "Click Open Privacy Settings below.",
-                "Find DroidMirror in the list and switch it on.",
-                "If macOS asks “Allow DroidMirror to find devices on local networks?”, click Allow.",
+                "Find Tether in the list and switch it on.",
+                "If macOS asks “Allow Tether to find devices on local networks?”, click Allow.",
              ],
-             note: "After installing a new build of DroidMirror, check this switch again: macOS may treat a rebuilt app as new."),
+             note: "After installing a new build of Tether, check this switch again: macOS may treat a rebuilt app as new."),
     ]
 
     var body: some View {

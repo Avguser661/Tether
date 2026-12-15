@@ -14,9 +14,9 @@ struct OnboardingView: View {
                 .padding(.top, 28)
 
             VStack(spacing: 6) {
-                Text("Set up DroidMirror")
+                Text("Set up Tether")
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                Text("DroidMirror uses two free command-line tools to talk to your Android phone. Install them with Homebrew, then check again.")
+                Text("Tether uses two free command-line tools to talk to your Android phone. Install them with Homebrew, then check again.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

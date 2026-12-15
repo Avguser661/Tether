@@ -59,7 +59,7 @@ struct MainView: View {
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("DroidMirror")
+                Text("Tether")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                 Text("Android screen mirroring")
                     .font(.caption)

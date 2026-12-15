@@ -2,15 +2,15 @@
 import PackageDescription
 
 let package = Package(
-    name: "DroidMirror",
+    name: "Tether",
     platforms: [.macOS(.v13)],
     products: [
-        .executable(name: "DroidMirror", targets: ["DroidMirror"])
+        .executable(name: "Tether", targets: ["Tether"])
     ],
     targets: [
         .executableTarget(
-            name: "DroidMirror",
-            path: "Sources/DroidMirror"
+            name: "Tether",
+            path: "Sources/Tether"
         )
     ]
 )

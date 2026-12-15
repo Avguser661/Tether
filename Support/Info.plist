@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>DroidMirror</string>
-    <key>CFBundleDisplayName</key><string>DroidMirror</string>
-    <key>CFBundleIdentifier</key><string>app.droidmirror.DroidMirror</string>
-    <key>CFBundleExecutable</key><string>DroidMirror</string>
+    <key>CFBundleName</key><string>Tether</string>
+    <key>CFBundleDisplayName</key><string>Tether</string>
+    <key>CFBundleIdentifier</key><string>app.tether.Tether</string>
+    <key>CFBundleExecutable</key><string>Tether</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0.0</string>
     <key>CFBundleVersion</key><string>1</string>
@@ -14,14 +14,14 @@
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
-    <key>NSLocalNetworkUsageDescription</key><string>DroidMirror connects to your Android phone over Wi-Fi for wireless mirroring.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Tether connects to your Android phone over Wi-Fi for wireless mirroring.</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_adb-tls-connect._tcp</string>
         <string>_adb-tls-pairing._tcp</string>
         <string>_adb._tcp</string>
     </array>
-    <key>NSDesktopFolderUsageDescription</key><string>DroidMirror saves phone screenshots to your Desktop.</string>
-    <key>NSHumanReadableCopyright</key><string>DroidMirror — a GUI for scrcpy and adb.</string>
+    <key>NSDesktopFolderUsageDescription</key><string>Tether saves phone screenshots to your Desktop.</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 Alwysonline. MIT License.</string>
 </dict>
 </plist>

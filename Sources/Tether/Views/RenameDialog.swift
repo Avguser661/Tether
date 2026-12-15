@@ -27,7 +27,7 @@ struct RenameDialog: ViewModifier {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: { target in
-                Text("Shown in DroidMirror and as the mirror window's title. Model: \(target.defaultName)")
+                Text("Shown in Tether and as the mirror window's title. Model: \(target.defaultName)")
             }
             .onChange(of: state.renameTarget) { target in
                 if let target { draft = target.currentName }

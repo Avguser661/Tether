@@ -2,14 +2,19 @@ import AppKit
 import SwiftUI
 
 @main
-struct DroidMirrorApp: App {
+struct TetherApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var state = AppState.shared
     @StateObject private var updates = UpdateService.shared
     @AppStorage("showMenuBarExtra") private var showMenuBarExtra = true
 
+    init() {
+        // Runs before AppState or any @AppStorage reads settings.
+        LegacySettings.migrate()
+    }
+
     var body: some Scene {
-        Window("DroidMirror", id: "main") {
+        Window("Tether", id: "main") {
             ContentView()
                 .environmentObject(state)
                 .environmentObject(updates)

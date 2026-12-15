@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds DroidMirror.app (release, ad-hoc signed — no Apple Developer account needed).
+# Builds Tether.app (release, ad-hoc signed — no Apple Developer account needed).
 # Usage: scripts/build_app.sh [--install]   (--install copies it to /Applications)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP_NAME="DroidMirror"
+APP_NAME="Tether"
 BUILD_DIR="build"
 APP="$BUILD_DIR/$APP_NAME.app"
 
@@ -25,12 +25,12 @@ cp Support/Info.plist "$APP/Contents/Info.plist"
 [ -f Support/AppIcon.icns ] && cp Support/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 echo "▸ Signing (ad-hoc)…"
-codesign --force --deep --sign - --entitlements Support/DroidMirror.entitlements "$APP"
+codesign --force --deep --sign - --entitlements Support/Tether.entitlements "$APP"
 codesign --verify --verbose=1 "$APP"
 
 if [[ "${1:-}" == "--install" ]]; then
   echo "▸ Installing to /Applications…"
-  osascript -e 'quit app "DroidMirror"' 2>/dev/null || true
+  osascript -e 'quit app "Tether"' 2>/dev/null || true
   rm -rf "/Applications/$APP_NAME.app"
   cp -R "$APP" /Applications/
   echo "✓ Installed /Applications/$APP_NAME.app"
