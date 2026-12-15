@@ -47,15 +47,17 @@ Mac users with an iPhone get iPhone Mirroring. Android users get a terminal and 
 brew install scrcpy android-platform-tools
 ```
 
-**2. Build and install Tether**
+**2. Get Tether**
+
+**Download:** grab `Tether.zip` from the [latest release](https://github.com/Avguser661/Tether/releases/latest), unzip it and drag **Tether** into Applications. Tether isn't notarized by Apple, so the first time, **right-click it and choose Open**, then click **Open**. (On macOS 15 and later, if there's no Open button: *System Settings → Privacy & Security → Open Anyway*.)
+
+**Or build it yourself:** no warning, and it only needs Apple's Command Line Tools: no Xcode and no paid developer account.
 
 ```bash
 git clone https://github.com/Avguser661/Tether.git
 cd Tether
 scripts/build_app.sh --install
 ```
-
-That's it. Tether lands in `/Applications`. It only needs Apple's Command Line Tools: no Xcode and no paid developer account.
 
 **3. Connect your phone**
 
@@ -65,7 +67,7 @@ On the phone, turn on **Settings → Developer options → USB debugging** (tap 
 
 - **Local Network permission.** For Wi-Fi mirroring, macOS asks whether Tether may find devices on your network. Click **Allow**, or switch Tether on later in *System Settings → Privacy & Security → Local Network*.
 - **Shortcuts in the mirror window** use left ⌘ or left ⌥ as the modifier. Press ⌘/ in Tether to see them all.
-- **Giving the app to a friend?** An app copied from another Mac gets flagged by macOS. They can right-click it and choose **Open**, or allow it under *Privacy & Security → Open Anyway*. Only a paid Apple Developer account removes that step.
+- **Why the warning on download?** Apple only skips it for apps notarized through a paid Apple Developer account. Tether is open source, so you can read every line or build it yourself instead.
 
 <details>
 <summary><b>Under the hood</b></summary>
