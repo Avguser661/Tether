@@ -22,6 +22,6 @@
         <string>_adb._tcp</string>
     </array>
     <key>NSDesktopFolderUsageDescription</key><string>Tether saves phone screenshots to your Desktop.</string>
-    <key>NSHumanReadableCopyright</key><string>© 2026 Alwysonline. MIT License.</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 Alwysonline. GPL-3.0 License.</string>
 </dict>
 </plist>

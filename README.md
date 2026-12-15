@@ -12,7 +12,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-13%2B-black?logo=apple" alt="macOS 13+">
   <img src="https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white" alt="Swift and SwiftUI">
-  <img src="https://img.shields.io/badge/license-MIT-0E8F7E" alt="MIT license">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-0E8F7E" alt="GPL-3.0 license">
 </p>
 
 ---
@@ -101,4 +101,8 @@ Tether stands on [scrcpy](https://github.com/Genymobile/scrcpy) by Genymobile an
 
 ## License
 
-MIT. See [LICENSE](LICENSE). scrcpy and adb have their own licenses (Apache 2.0); Tether only runs them.
+Copyright © 2026 Alwysonline. Tether is free software under the [GNU General Public License v3.0](LICENSE).
+
+You're welcome to use, study, change and share it. If you distribute a modified version, it must stay under the GPL with its source code available.
+
+scrcpy and adb have their own licenses (Apache 2.0); Tether only runs them.
