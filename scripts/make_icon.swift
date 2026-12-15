@@ -1,4 +1,4 @@
-// Draws DroidMirror's app icon in the macOS Liquid Glass style (Tahoe / Golden Gate)
+// Draws DroidMirror's minimal app icon (one white glyph on a colour field)
 // and writes Support/AppIcon-1024.png + Support/AppIcon.icns.
 // Usage (from the project root):  swift scripts/make_icon.swift
 import AppKit
@@ -60,38 +60,29 @@ func fill(_ ctx: CGContext, _ path: CGPath, _ g: CGGradient, from a: CGPoint, to
     ctx.restoreGState()
 }
 
-/// Liquid Glass rim: a bright specular edge at the top-left fading to a faint one bottom-right.
-func glassRim(_ ctx: CGContext, _ path: CGPath, in r: CGRect, width: CGFloat) {
-    ctx.saveGState()
-    ctx.addPath(path)
-    ctx.setLineWidth(width)
-    ctx.replacePathWithStrokedPath()
-    ctx.clip()
-    ctx.drawLinearGradient(
-        gradient([white(0.95), white(0.35), white(0.12), white(0.55)], [0, 0.35, 0.7, 1]),
-        start: CGPoint(x: r.minX, y: r.maxY), end: CGPoint(x: r.maxX, y: r.minY), options: [])
-    ctx.restoreGState()
-}
-
 // MARK: - Layout (macOS icon grid: 824 pt body inset 100 pt on a 1024 canvas)
+//
+// Deliberately minimal: one colour field and one white glyph. macOS builds the
+// Dark, Tinted and Clear looks of a flat icon from its brightness, so a bright
+// glyph on a mid-tone field is what survives tinting cleanly. Fine detail, small
+// coloured parts and several overlapping translucent layers turn to mud.
 
 let body = CGRect(x: 100, y: 100, width: 824, height: 824)
-let window = CGRect(x: 318, y: 404, width: 504, height: 372)   // Mac window, back layer
-let phone = CGRect(x: 206, y: 186, width: 262, height: 520)    // phone, front layer
+let phoneSize = CGSize(width: 292, height: 548)
+let echo = CGRect(origin: CGPoint(x: 296, y: 276), size: phoneSize)   // reflection, behind
+let phone = CGRect(origin: CGPoint(x: 436, y: 200), size: phoneSize)  // phone, in front
+let phoneRadius: CGFloat = 72
 
-// Brand palette: Android-ish green into a deep teal-blue.
-let bgTop: UInt32 = 0x5EEA9A
-let bgMid: UInt32 = 0x17C29A
-let bgBottom: UInt32 = 0x0A6E8C
+let bgTop: UInt32 = 0x14B88A
+let bgBottom: UInt32 = 0x065F56
 
 func drawIcon(_ ctx: CGContext) {
     let tile = squircle(body)
 
-    // Tile drop shadow (as macOS draws under every app icon).
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 26, color: black(0.30))
+    ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 26, color: black(0.28))
     ctx.addPath(tile)
-    ctx.setFillColor(rgb(bgMid))
+    ctx.setFillColor(rgb(bgBottom))
     ctx.fillPath()
     ctx.restoreGState()
 
@@ -99,128 +90,43 @@ func drawIcon(_ ctx: CGContext) {
     ctx.addPath(tile)
     ctx.clip()
 
-    // Background: bright diagonal gradient + soft top-left light.
-    ctx.drawLinearGradient(gradient([rgb(bgTop), rgb(bgMid), rgb(bgBottom)], [0, 0.5, 1]),
-                           start: CGPoint(x: body.minX, y: body.maxY),
-                           end: CGPoint(x: body.maxX, y: body.minY), options: [])
-    ctx.drawRadialGradient(gradient([white(0.38), white(0)]),
-                           startCenter: CGPoint(x: 260, y: 860), startRadius: 0,
-                           endCenter: CGPoint(x: 260, y: 860), endRadius: 520, options: [])
+    // Background: a quiet vertical gradient with a soft top light, nothing else.
+    ctx.drawLinearGradient(gradient([rgb(bgTop), rgb(bgBottom)]),
+                           start: CGPoint(x: 0, y: body.maxY), end: CGPoint(x: 0, y: body.minY), options: [])
+    ctx.drawRadialGradient(gradient([white(0.22), white(0)]),
+                           startCenter: CGPoint(x: 512, y: 960), startRadius: 0,
+                           endCenter: CGPoint(x: 512, y: 960), endRadius: 620, options: [])
 
-    drawWindow(ctx)
-    drawPhone(ctx)
-
-    ctx.restoreGState()
-
-    // Hairline edge so the tile stays crisp on light backgrounds.
-    ctx.addPath(tile)
-    ctx.setStrokeColor(black(0.10))
-    ctx.setLineWidth(2)
+    // The reflection: the same phone as an outline, set back and to the left.
+    ctx.addPath(rounded(echo.insetBy(dx: 11, dy: 11), phoneRadius - 11))
+    ctx.setStrokeColor(white(0.55))
+    ctx.setLineWidth(22)
     ctx.strokePath()
-}
 
-/// Back layer: a frosted-glass Mac window showing the mirrored phone screen.
-func drawWindow(_ ctx: CGContext) {
-    let path = rounded(window, 56)
-
+    // The phone: one solid white shape, lifted by a soft shadow.
+    let front = rounded(phone, phoneRadius)
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -12), blur: 30, color: rgb(0x053B48, 0.30))
-    ctx.addPath(path)
-    ctx.setFillColor(white(0.20))
-    ctx.fillPath()
-    ctx.restoreGState()
-
-    // Frosted body: brighter at the top, like light passing through glass.
-    fill(ctx, path, gradient([white(0.42), white(0.16)]),
-         from: CGPoint(x: 0, y: window.maxY), to: CGPoint(x: 0, y: window.minY))
-    glassRim(ctx, path, in: window, width: 5)
-
-    // Traffic lights.
-    let dotY = window.maxY - 46
-    for (i, hex) in [UInt32(0xFF6159), 0xFFBD2E, 0x28C941].enumerated() {
-        let x = window.minX + 44 + CGFloat(i) * 36
-        ctx.setFillColor(rgb(hex, 0.95))
-        ctx.fillEllipse(in: CGRect(x: x - 11, y: dotY - 11, width: 22, height: 22))
-    }
-
-    // The mirrored phone screen inside the window.
-    let mirror = CGRect(x: window.maxX - 196, y: window.minY + 40, width: 140, height: 268)
-    let mirrorPath = rounded(mirror, 30)
-    fill(ctx, mirrorPath, gradient([white(0.92), white(0.70)]),
-         from: CGPoint(x: 0, y: mirror.maxY), to: CGPoint(x: 0, y: mirror.minY))
-    screenContent(ctx, in: mirror.insetBy(dx: 10, dy: 10), radius: 22, scale: 0.54)
-}
-
-/// Front layer: a glass Android phone.
-func drawPhone(_ ctx: CGContext) {
-    let frame = rounded(phone, 62)
-
-    // Lift it off the window with a soft, slightly tinted shadow.
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -22), blur: 44, color: rgb(0x032A33, 0.45))
-    ctx.addPath(frame)
+    ctx.setShadow(offset: CGSize(width: 0, height: -16), blur: 40, color: rgb(0x04463D, 0.35))
+    ctx.addPath(front)
     ctx.setFillColor(white(1))
     ctx.fillPath()
     ctx.restoreGState()
+    fill(ctx, front, gradient([white(1), rgb(0xEAF6F2)]),
+         from: CGPoint(x: 0, y: phone.maxY), to: CGPoint(x: 0, y: phone.minY))
 
-    // Solid glass body.
-    fill(ctx, frame, gradient([white(1), rgb(0xE8F4F1)]),
-         from: CGPoint(x: phone.minX, y: phone.maxY), to: CGPoint(x: phone.maxX, y: phone.minY))
-
-    // Screen.
-    let screen = phone.insetBy(dx: 11, dy: 11)
-    screenContent(ctx, in: screen, radius: 52, scale: 1)
-
-    // Punch-hole camera.
-    ctx.setFillColor(rgb(0x0B2530))
-    ctx.fillEllipse(in: CGRect(x: screen.midX - 10, y: screen.maxY - 40, width: 20, height: 20))
-    ctx.setFillColor(white(0.35))
-    ctx.fillEllipse(in: CGRect(x: screen.midX - 3, y: screen.maxY - 30, width: 6, height: 6))
-
-    glassRim(ctx, frame, in: phone, width: 6)
-}
-
-/// Phone wallpaper: deep gradient, flowing bands, and a glass sheen.
-func screenContent(_ ctx: CGContext, in r: CGRect, radius: CGFloat, scale: CGFloat) {
-    let path = rounded(r, radius)
-    ctx.saveGState()
-    ctx.addPath(path)
-    ctx.clip()
-
-    ctx.drawLinearGradient(gradient([rgb(0x0C3B4A), rgb(0x06202E)]),
-                           start: CGPoint(x: 0, y: r.maxY), end: CGPoint(x: 0, y: r.minY), options: [])
-
-    // Three flowing bands, back to front.
-    let bands: [(CGFloat, CGFloat, [CGColor])] = [
-        (0.70, 0.52, [rgb(0x2AA7FF), rgb(0x5A6CFF)]),
-        (0.50, 0.36, [rgb(0x1ED6A0), rgb(0x2AA7FF)]),
-        (0.32, 0.20, [rgb(0x8CF5B8), rgb(0x2ED69C)]),
-    ]
-    for (left, right, colors) in bands {
-        let p = CGMutablePath()
-        let yL = r.minY + r.height * left
-        let yR = r.minY + r.height * right
-        p.move(to: CGPoint(x: r.minX, y: r.minY))
-        p.addLine(to: CGPoint(x: r.minX, y: yL))
-        p.addCurve(to: CGPoint(x: r.maxX, y: yR),
-                   control1: CGPoint(x: r.minX + r.width * 0.45, y: yL + 70 * scale),
-                   control2: CGPoint(x: r.minX + r.width * 0.55, y: yR - 90 * scale))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
-        p.closeSubpath()
-        fill(ctx, p, gradient(colors), from: CGPoint(x: r.minX, y: r.maxY), to: CGPoint(x: r.maxX, y: r.minY))
-    }
-
-    // Glass sheen across the upper half.
-    let sheen = CGMutablePath()
-    sheen.move(to: CGPoint(x: r.minX, y: r.maxY))
-    sheen.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
-    sheen.addLine(to: CGPoint(x: r.maxX, y: r.maxY - r.height * 0.18))
-    sheen.addLine(to: CGPoint(x: r.minX, y: r.maxY - r.height * 0.42))
-    sheen.closeSubpath()
-    fill(ctx, sheen, gradient([white(0.16), white(0.02)]),
-         from: CGPoint(x: 0, y: r.maxY), to: CGPoint(x: 0, y: r.maxY - r.height * 0.42))
+    // Punch-hole camera and gesture bar, cut in the background colour: just enough to say "phone".
+    ctx.setFillColor(rgb(bgBottom, 0.9))
+    ctx.fillEllipse(in: CGRect(x: phone.midX - 11, y: phone.maxY - 50, width: 22, height: 22))
+    ctx.addPath(rounded(CGRect(x: phone.midX - 48, y: phone.minY + 30, width: 96, height: 12), 6))
+    ctx.setFillColor(rgb(bgBottom, 0.35))
+    ctx.fillPath()
 
     ctx.restoreGState()
+
+    ctx.addPath(tile)
+    ctx.setStrokeColor(black(0.08))
+    ctx.setLineWidth(2)
+    ctx.strokePath()
 }
 
 // MARK: - Render & export
