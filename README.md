@@ -15,6 +15,10 @@
   <img src="https://img.shields.io/badge/license-GPL--3.0-0E8F7E" alt="GPL-3.0 license">
 </p>
 
+<p align="center">
+  <img src="docs/demo.gif" width="400" alt="Clicking Start Mirroring in Tether opens the Android phone in its own window on the Mac">
+</p>
+
 ---
 
 Mac users with an iPhone get iPhone Mirroring. Android users get a terminal and a list of flags to remember.
