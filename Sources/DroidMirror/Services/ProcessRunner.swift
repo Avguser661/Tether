@@ -47,6 +47,8 @@ final class AtomicFlag: @unchecked Sendable {
     private var value = false
     private let lock = NSLock()
     func set() { lock.lock(); value = true; lock.unlock() }
+    /// Sets the flag and returns true only for the first caller.
+    func trySet() -> Bool { lock.lock(); defer { lock.unlock() }; if value { return false }; value = true; return true }
     var isSet: Bool { lock.lock(); defer { lock.unlock() }; return value }
 }
 

@@ -1,4 +1,5 @@
 import AppKit
+import Network
 import SwiftUI
 
 /// Single source of truth for the UI: binaries, devices, mirroring session, logs.
@@ -88,6 +89,10 @@ final class AppState: ObservableObject {
     }
     private var lastAutoAttempt: [String: Date] = [:]
     private var pollCount = 0
+    /// macOS Bonjour discovery; more reliable than adb's own mDNS, which can go stale.
+    private let bonjour = BonjourDiscovery()
+    private var bonjourServices: [DiscoveredService] = []
+    private var isRefreshingDiscovery = false
     private var lastHint: (text: String, date: Date)?
     private let maxLogEntries = 1500
 
@@ -201,7 +206,16 @@ final class AppState: ObservableObject {
     // MARK: - Discovery & auto-reconnect
 
     func refreshDiscovery() async {
-        guard let adb, let found = try? await adb.discoveredServices() else { return }
+        guard let adb, !isRefreshingDiscovery else { return }
+        isRefreshingDiscovery = true
+        defer { isRefreshingDiscovery = false }
+
+        // Prefer what macOS Bonjour resolved; add anything only adb knows about.
+        let fromADB = (try? await adb.discoveredServices()) ?? []
+        var found = bonjourServices
+        for service in fromADB where !found.contains(where: { $0.id == service.id }) {
+            found.append(service)
+        }
         if found != discoveredServices { discoveredServices = found }
 
         for service in found where service.kind == .connect {
@@ -224,13 +238,62 @@ final class AppState: ObservableObject {
             lastAutoAttempt[service.name] = Date()
             log(.app, "Found \(displayName(for: service)) at \(service.address) — reconnecting…")
             do {
-                let result = try await adb.connect(service.address)
+                let result = try await connectRecovering(adb, service.address)
                 log(.adb, result.combined)
                 rememberEndpoint(host: service.host, port: service.port, model: nil, serviceName: service.name)
                 await refreshDevices()
             } catch {
                 log(.adb, "Auto-reconnect to \(service.address) failed: \(error.localizedDescription)", .warning)
             }
+        }
+    }
+
+    private var lastServerRestart: Date?
+
+    /// `adb connect`, recovering from a stale adb server that macOS's Local Network
+    /// privacy blocks (it fails with "No route to host" even though the phone answers).
+    /// The server keeps the permission of whichever app build started it, so after
+    /// DroidMirror is rebuilt an old server can lose access.
+    private func connectRecovering(_ adb: ADBClient, _ address: String) async throws -> ProcessResult {
+        do {
+            return try await adb.connect(address)
+        } catch {
+            guard error.localizedDescription.lowercased().contains("no route to host") else { throw error }
+            let (host, port) = SavedEndpoint.split(address)
+            guard await Self.canReach(host: host, port: port ?? 5555) else {
+                log(.app, "macOS is blocking DroidMirror from your local network. Turn DroidMirror on in System Settings → Privacy & Security → Local Network.", .hint)
+                throw error
+            }
+            let recentlyRestarted = lastServerRestart.map { Date().timeIntervalSince($0) < 60 } ?? false
+            guard !isMirroring, !recentlyRestarted else { throw error }
+            lastServerRestart = Date()
+            log(.app, "The phone answers, but adb's background server is blocked by macOS. Restarting it from DroidMirror…", .warning)
+            _ = try? await adb.run(["kill-server"], timeout: 10)
+            _ = try? await adb.run(["start-server"], timeout: 20)
+            return try await adb.connect(address)
+        }
+    }
+
+    /// TCP reachability test from DroidMirror's own process (which has the Local Network permission).
+    private static func canReach(host: String, port: Int) async -> Bool {
+        guard let nwPort = NWEndpoint.Port(rawValue: UInt16(clamping: port)) else { return false }
+        return await withCheckedContinuation { continuation in
+            let connection = NWConnection(host: NWEndpoint.Host(host), port: nwPort, using: .tcp)
+            let finished = AtomicFlag()
+            let finish: (Bool) -> Void = { reachable in
+                guard finished.trySet() else { return }
+                connection.cancel()
+                continuation.resume(returning: reachable)
+            }
+            connection.stateUpdateHandler = { state in
+                switch state {
+                case .ready: finish(true)
+                case .failed, .waiting: finish(false)
+                default: break
+                }
+            }
+            connection.start(queue: .global())
+            DispatchQueue.global().asyncAfter(deadline: .now() + 3) { finish(false) }
         }
     }
 
@@ -251,12 +314,20 @@ final class AppState: ObservableObject {
 
     func startPolling() {
         pollTask?.cancel()
+        bonjour.onChange = { [weak self] services in
+            guard let self else { return }
+            self.bonjourServices = services
+            // React straight away: a phone that reappears reconnects within a second or two.
+            Task { await self.refreshDiscovery() }
+        }
+        bonjour.start()
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
                 await self.refreshDevices()
                 self.pollCount += 1
                 if self.pollCount % 2 == 1 { await self.refreshDiscovery() }
+                if self.pollCount % 15 == 0 { self.bonjour.refresh() }
                 // Poll every 2 s while idle; back off while mirroring.
                 let seconds: UInt64 = self.status == .disconnected ? 2 : 5
                 try? await Task.sleep(nanoseconds: seconds * 1_000_000_000)
@@ -476,7 +547,7 @@ final class AppState: ObservableObject {
                     // adbd restarts after `tcpip`; give it time before connecting.
                     try? await Task.sleep(nanoseconds: UInt64(attempt) * 800_000_000)
                     do {
-                        let result = try await adb.connect(address)
+                        let result = try await connectRecovering(adb, address)
                         log(.adb, result.combined)
                         rememberEndpoint(host: ip, port: 5555, model: device.friendlyModel)
                         if let nickname = nicknames[device.serial] { setNickname(nickname, for: address) }
@@ -506,7 +577,7 @@ final class AppState: ObservableObject {
             wirelessActivity = "Connecting to \(target)…"
             defer { wirelessActivity = nil }
             do {
-                let result = try await adb.connect(target)
+                let result = try await connectRecovering(adb, target)
                 log(.adb, result.combined)
                 await refreshDevices()
                 let model = devices.first { $0.serial == target }?.friendlyModel
@@ -622,6 +693,7 @@ final class AppState: ObservableObject {
     /// Called from applicationWillTerminate: kill scrcpy synchronously so it never outlives us.
     func shutdown() {
         pollTask?.cancel()
+        bonjour.stop()
         activationTask?.cancel()
         session?.stopSynchronously()
         session = nil
