@@ -1,4 +1,4 @@
-// Draws Tether's minimal app icon (one white glyph on a colour field)
+// Draws Tether's minimal app icon: a phone stepping out of a Mac window, in white on green
 // and writes Support/AppIcon-1024.png + Support/AppIcon.icns.
 // Usage (from the project root):  swift scripts/make_icon.swift
 import AppKit
@@ -68,10 +68,9 @@ func fill(_ ctx: CGContext, _ path: CGPath, _ g: CGGradient, from a: CGPoint, to
 // coloured parts and several overlapping translucent layers turn to mud.
 
 let body = CGRect(x: 100, y: 100, width: 824, height: 824)
-let phoneSize = CGSize(width: 292, height: 548)
-let echo = CGRect(origin: CGPoint(x: 296, y: 276), size: phoneSize)   // reflection, behind
-let phone = CGRect(origin: CGPoint(x: 436, y: 200), size: phoneSize)  // phone, in front
-let phoneRadius: CGFloat = 72
+let window = CGRect(x: 180, y: 360, width: 664, height: 440)   // Mac window, drawn as an outline
+let phone = CGRect(x: 398, y: 186, width: 228, height: 440)    // phone stepping out of it
+let phoneRadius: CGFloat = 58
 
 let bgTop: UInt32 = 0x14B88A
 let bgBottom: UInt32 = 0x065F56
@@ -97,13 +96,17 @@ func drawIcon(_ ctx: CGContext) {
                            startCenter: CGPoint(x: 512, y: 960), startRadius: 0,
                            endCenter: CGPoint(x: 512, y: 960), endRadius: 620, options: [])
 
-    // The reflection: the same phone as an outline, set back and to the left.
-    ctx.addPath(rounded(echo.insetBy(dx: 11, dy: 11), phoneRadius - 11))
-    ctx.setStrokeColor(white(0.55))
-    ctx.setLineWidth(22)
+    // The Mac window: a white outline with its three title-bar dots.
+    ctx.addPath(rounded(window.insetBy(dx: 14, dy: 14), 70))
+    ctx.setStrokeColor(white(1))
+    ctx.setLineWidth(28)
     ctx.strokePath()
+    ctx.setFillColor(white(0.9))
+    for i in 0..<3 {
+        ctx.fillEllipse(in: CGRect(x: window.minX + 62 + CGFloat(i) * 46, y: window.maxY - 86, width: 28, height: 28))
+    }
 
-    // The phone: one solid white shape, lifted by a soft shadow.
+    // The phone: one solid white shape stepping out through the bottom of the window.
     let front = rounded(phone, phoneRadius)
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -16), blur: 40, color: rgb(0x04463D, 0.35))
@@ -116,8 +119,8 @@ func drawIcon(_ ctx: CGContext) {
 
     // Punch-hole camera and gesture bar, cut in the background colour: just enough to say "phone".
     ctx.setFillColor(rgb(bgBottom, 0.9))
-    ctx.fillEllipse(in: CGRect(x: phone.midX - 11, y: phone.maxY - 50, width: 22, height: 22))
-    ctx.addPath(rounded(CGRect(x: phone.midX - 48, y: phone.minY + 30, width: 96, height: 12), 6))
+    ctx.fillEllipse(in: CGRect(x: phone.midX - 9, y: phone.maxY - 42, width: 18, height: 18))
+    ctx.addPath(rounded(CGRect(x: phone.midX - 38, y: phone.minY + 24, width: 76, height: 10), 5))
     ctx.setFillColor(rgb(bgBottom, 0.35))
     ctx.fillPath()
 
